@@ -187,6 +187,29 @@ h1 em { font-style: normal; color: var(--app-secondary); }
 }
 .hero-screen { height: 340px; }
 .hero-screen img { width: 256px; height: 256px; }
+.pet-demo:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+.pet-demo-copy { flex: 1 1 136px; }
+.pet-demo-copy .label { color: var(--app-text-soft); font-size: 10px; }
+.pet-demo-copy p { margin: 2px 0 0; font-size: 14px; line-height: 1.35; }
+.btn.pet-demo-action {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--app-text);
+  border: 1px solid var(--app-secondary);
+  background: var(--app-bg);
+}
+.btn.pet-demo-action:hover { background: #f4d8bd; }
 .bob { animation: bob 2.4s ease-in-out 2; }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 .pet-card-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }

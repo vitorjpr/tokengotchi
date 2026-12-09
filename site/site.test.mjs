@@ -235,7 +235,7 @@ test('download selection stays compatible with empty arrays and https-only arch 
 test('required lines stay in both languages and avoid a paid tier', () => {
   assert.equal(copy.en.heroTitleHtml.includes('Your tokens.'), true);
   assert.match(copy.en.heroTitleHtml, /A little <em>life\.<\/em>/);
-  assert.equal(copy.en.heroSub, 'A pixel pet that lives on your desktop and feeds on your AI usage. You build things. It grows up.');
+  assert.match(copy.en.heroSub, /No extra tokens needed/);
   assert.equal(copy.en.freeLine, 'Free');
   assert.equal(copy.en.ui.heroCta, 'Download');
   assert.equal(copy.en.ui.ctaFor, 'Download for {os}');
@@ -255,7 +255,7 @@ test('required lines stay in both languages and avoid a paid tier', () => {
 
   assert.match(copy.pt.heroTitleHtml, /Seus tokens\./);
   assert.match(copy.pt.heroTitleHtml, /<em>pequenina\.<\/em>/);
-  assert.equal(copy.pt.heroSub, 'Um bichinho pixelado que mora na sua tela e se alimenta do que você gasta com IA. Você cria. Ele cresce.');
+  assert.match(copy.pt.heroSub, /Sem gastar tokens a mais/);
   assert.equal(copy.pt.freeLine, 'Grátis');
   assert.equal(copy.pt.ui.heroCta, 'Baixar');
   assert.equal(copy.pt.ui.ctaFor, 'Baixar para {os}');
@@ -391,6 +391,16 @@ test('build writes locale trees, shared assets, and per-locale SEO', async () =>
   assert.doesNotMatch(pt, /tokengotchi_\*\.deb/);
   assert.doesNotMatch(en, /<version>|&lt;version&gt;|\\u003cversion/);
   assert.doesNotMatch(pt, /<version>|&lt;version&gt;|\\u003cversion/);
+  for (const [locale, html] of [['en', en], ['pt', pt]]) {
+    const page = copy[locale];
+    assert.match(html, /id="pet-demo" hidden/);
+    assert.match(html, /id="demo-status" role="status"/);
+    assert.match(html, /id="demo-pet-fed"[^>]* hidden/);
+    assert.ok(html.includes(page.demoLabel));
+    assert.ok(html.includes(page.demoFeed));
+    assert.ok(html.includes(page.demoFed));
+    assert.ok(html.includes(page.demoReset));
+  }
   assert.match(en, /106\.6 MB/);
   assert.match(pt, /106,6 MB/);
   assert.match(en, /class="help help-windows" data-help="windows">/);

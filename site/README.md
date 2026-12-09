@@ -8,7 +8,7 @@ From this directory:
 - `npm run build`: write the public files into `site/dist/` (requires Node.js).
 - `npm run dev`: build, then preview at http://127.0.0.1:4173.
 
-For Cloudflare, use `site` as the build root, `npm run build` as the build command, and `dist` as the static assets directory. Domain: `tokengotchi.app`.
+Production at `tokengotchi.app` is Cloudflare Worker `tokengotchi` with static assets. Its Git integration builds `main` from the `site` root with `npm run build` and deploys `dist` using Wrangler. Set the build watch path to `site/*`, not the literal `site/`, so a change inside the directory triggers a build. The GitHub Site workflow tests and builds but does not publish. Verify both locale pages and the download manifest on the custom domain after deploying.
 
 ## Locales
 

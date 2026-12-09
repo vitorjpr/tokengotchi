@@ -68,7 +68,17 @@
       </div>
       <div class="hero-visual">
         <div class="pet-card">
-          <div class="screen hero-screen"><img src="/assets/estagio-adulto.png" width="256" height="256" alt="{{heroAlt}}" class="bob"></div>
+          <div class="screen hero-screen">
+            <img id="demo-pet-waiting" src="/assets/estagio-adulto.png" width="256" height="256" alt="{{heroAlt}}" class="bob">
+            <img id="demo-pet-fed" src="/assets/humor-comendo.png" width="256" height="256" alt="{{demoEatingAlt}}" hidden>
+          </div>
+          <div class="pet-demo" id="pet-demo" hidden>
+            <div class="pet-demo-copy">
+              <span class="label">{{demoLabel}}</span>
+              <p id="demo-status" role="status" data-waiting="{{demoWaiting}}" data-fed="{{demoFed}}">{{demoWaiting}}</p>
+            </div>
+            <button type="button" class="btn pet-demo-action" id="demo-feed" data-feed="{{demoFeed}}" data-reset="{{demoReset}}">{{demoFeed}}</button>
+          </div>
           <div class="pet-card-row">
             <figure class="mini-mood"><div class="screen"><img src="/assets/humor-comendo.png" width="48" height="48" alt=""></div><figcaption>{{moodEating}}</figcaption></figure>
             <figure class="mini-mood"><div class="screen"><img src="/assets/humor-dormindo.png" width="48" height="48" alt=""></div><figcaption>{{moodSleeping}}</figcaption></figure>

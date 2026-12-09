@@ -15,6 +15,28 @@ const ui = JSON.parse(document.querySelector('#ui-copy').textContent);
 const locale = document.documentElement.dataset.locale === 'pt' ? 'pt' : 'en';
 document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
 
+function setupPetDemo() {
+  const demo = document.querySelector('#pet-demo');
+  const button = document.querySelector('#demo-feed');
+  const status = document.querySelector('#demo-status');
+  const waitingPet = document.querySelector('#demo-pet-waiting');
+  const fedPet = document.querySelector('#demo-pet-fed');
+  if (!demo || !button || !status || !waitingPet || !fedPet) return;
+
+  // Illustrative only. No logs, storage, tokens or network calls.
+  let fed = false;
+  button.addEventListener('click', () => {
+    fed = !fed;
+    waitingPet.hidden = fed;
+    fedPet.hidden = !fed;
+    status.textContent = fed ? status.dataset.fed : status.dataset.waiting;
+    button.textContent = fed ? button.dataset.reset : button.dataset.feed;
+  });
+  demo.hidden = false;
+}
+
+setupPetDemo();
+
 const resolveSwitchHash = createLanguageSwitchHash();
 
 function switchHash() {

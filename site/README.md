@@ -10,6 +10,8 @@ From this directory:
 
 Production at `tokengotchi.app` is Cloudflare Worker `tokengotchi` with static assets. Its Git integration builds `main` from the `site` root with `npm run build` and deploys `dist` using Wrangler. Set the build watch path to `site/*`, not the literal `site/`, so a change inside the directory triggers a build. The GitHub Site workflow tests and builds but does not publish. Verify both locale pages and the download manifest on the custom domain after deploying.
 
+If a merge to `main` has no Cloudflare build, check the GitHub App installation's repository access before retrying. Select this public landing repository explicitly and keep the private app repository out of the installation. GitHub Actions passing does not confirm a production deployment.
+
 ## Locales
 
 The landing is one page in two static trees:
@@ -23,7 +25,7 @@ The landing is one page in two static trees:
 
 That root redirect is the only server step. `site/functions/index.js` is a Cloudflare Pages Function. Pages reads it from the `site` project root; it is not copied into `dist`. It exists because a static file cannot see `Accept-Language`. The response is `302`, `Vary: Accept-Language, Cookie`, and `Cache-Control: private, no-store`.
 
-`dist/index.html` is the fallback when that function is not running (local file hosts, or a Pages project that only uploads `dist`). It uses the cookie, then `navigator.language`, and links to both languages if JavaScript is off. `dist/_redirects` adds trailing slashes for `/en` and `/pt`.
+`dist/index.html` handles the redirect in production, where Workers deploys only `dist`, and serves as the fallback on local static hosts or Pages projects without the function. It uses the cookie, then `navigator.language`, and links to both languages if JavaScript is off. `dist/_redirects` adds trailing slashes for `/en` and `/pt`.
 
 SEO on each locale page: `html lang`, a canonical URL, `hreflang` for `en`, `pt`, and `x-default` (`/en/`), and translated title, description, and Open Graph tags.
 

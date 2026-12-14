@@ -1,5 +1,7 @@
 # Tokengotchi
 
+**O Tokengotchi é um aplicativo desktop.** O bichinho e o progresso ficam no computador. Para espelhá-lo em um ESP32 ou outro dispositivo de rede, habilite o [servidor opcional](server/README.md) e siga o [guia de integração com ESP32](integrations/esp32/README.md).
+
 <p align="center">
   <img src="docs/sprites/evolucao.png" alt="Evolução do Tokengotchi, do ovo ao dragão ancestral" width="640">
 </p>
@@ -602,9 +604,7 @@ GitHub e mostra uma faixa no rodapé da janela se houver versão mais nova. O it
 também aparece no menu da bandeja. **Não há atualização automática**: o botão só
 abre a página de download.
 
-Essa é a **única** requisição de rede que o app faz. Nada do bichinho é enviado —
-nem tokens, nem contagens, nem identificador. O GitHub vê o que veria em qualquer
-visita ao site: o seu IP e o User-Agent (`Tokengotchi/<versão>`).
+A consulta de versão envia ao GitHub os dados normais de uma conexão HTTP, como o IP e o User-Agent (`Tokengotchi/<versão>`).
 
 Para desligar, em `sources.json`:
 
@@ -612,7 +612,7 @@ Para desligar, em `sources.json`:
 "updates": { "enabled": false, "checkIntervalHours": 24 }
 ```
 
-Com `enabled: false` nenhuma requisição é feita. Sem rede, atrás de proxy ou com
+Com `enabled: false`, o app desativa a consulta de versão. Sem rede, atrás de proxy ou com
 o GitHub fora do ar, a checagem falha em silêncio e o app segue normal.
 
 Releases marcados como rascunho ou pré-lançamento são ignorados. A comparação é
@@ -649,9 +649,13 @@ src/main/main.js      janela, tray, loop de varredura a cada 8s
 src/main/sources.js   leitura incremental dos logs + parsers por ferramenta
 src/main/pet.js       fome, saúde, evolução, persistência
 src/main/ingest.js    servidor HTTP local autenticado (/feed, /status, /show, /hide)
-src/main/updates.js   checagem de versão nova (única saída de rede) e detecção
+src/main/updates.js   checagem de versão nova e detecção
                       de bundle trocado sob o processo em execução
 src/renderer/         a janelinha: pixel art em canvas + medidores
+src/main/remote-collector.js  coleta do Codex para o servidor opcional
+server/               API opcional de estado, eventos e imagem
+integrations/esp32/   guia para firmware e tela de qualquer placa ESP32
+integrations/legacy-clock/  adaptador de compatibilidade para painéis antigos
 config/               fontes padrão, copiadas para o Application Support na 1ª vez
 hooks/feed.sh         atalho autenticado para alimentar via hook de qualquer ferramenta
 scripts/ingest-call.js  status/show/hide com o segredo, usado pelas tasks do mise
@@ -730,4 +734,4 @@ sistemas e publica o release sozinho. Não crie o release pela interface.
 - A janela é sem moldura e arrastável por qualquer parte que não seja botão.
 - O app não aparece no Dock nem na barra de tarefas, só na bandeja do sistema. Fechar a janela não mata o processo — use `Sair` no menu da bandeja, ou `mise run show` para trazer a janela de volta.
 - O ícone da bandeja é monocromático no macOS (*template image*, que o sistema inverte conforme o tema) e colorido no Windows e no Linux, que não suportam esse recurso e desenhariam um quadrado preto invisível em bandeja escura.
-- Seus dados não saem da máquina: a leitura dos logs é local e o servidor só escuta em `127.0.0.1`. A **única** requisição de rede que o app faz é consultar o endpoint público de releases do GitHub para avisar de versão nova — nenhum dado do bichinho é enviado, e dá para desligar (veja *Aviso de versão nova*).
+- O app lê os logs no computador e a API de alimentação local escuta em `127.0.0.1`. Com a [sincronização opcional](server/README.md) habilitada, o desktop envia o estado visual e as contagens configuradas ao servidor.

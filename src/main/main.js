@@ -465,8 +465,7 @@ function push() {
 }
 
 /**
- * Única saída de rede do app. Desligável em `updates.enabled` no sources.json;
- * quem não quiser nenhum tráfego põe false e nada é requisitado.
+ * Consulta de versão. Pode ser desligada em `updates.enabled` no sources.json.
  */
 async function checkUpdates() {
   if (config.updates?.enabled === false) return;
@@ -579,6 +578,54 @@ app.whenReady().then(() => {
 
   scanAndTick(firstRun);
   setInterval(() => scanAndTick(false), POLL_MS);
+
+  const remote = config.remotePet;
+  if (remote?.enabled || process.env.TOKENGOTCHI_PROTO_URL || process.argv.includes('--remote-pet')) {
+    try {
+      const { createCollector } = require('./remote-collector');
+      const { collect } = createCollector({
+        getConfig: () => config,
+        project: remote?.project,
+        includeSessions: remote?.includeSessions,
+        url: remote?.url,
+        key: process.env.TOKENGOTCHI_PROTO_KEY || remote?.key
+      });
+      const url = new URL(remote?.url || process.env.TOKENGOTCHI_PROTO_URL || 'http://127.0.0.1:4740');
+      const key = process.env.TOKENGOTCHI_PROTO_KEY || remote?.key;
+      const headers = { 'Content-Type': 'application/json' };
+      if (key) headers.Authorization = 'Bearer ' + key;
+      let sending = false;
+      let sentBody;
+      let sentAt = 0;
+      async function mirror() {
+        if (sending) return;
+        const { stage, mood, health, satiety, dead } = petLib.snapshot(pet);
+        const body = JSON.stringify({ stage, mood, health, satiety, dead });
+        if (body === sentBody && Date.now() - sentAt < 60000) return;
+        sending = true;
+        try {
+          const response = await fetch(new URL('/pet/display', url), {
+            method: 'PUT', headers, body, signal: AbortSignal.timeout(8000)
+          });
+          await response.arrayBuffer();
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          sentBody = body;
+          sentAt = Date.now();
+        } finally {
+          sending = false;
+        }
+      }
+      const report = error => console.error('[tokengotchi] servidor:', error.message);
+      const sync = () => {
+        void mirror().catch(report);
+        void collect().catch(report);
+      };
+      void sync();
+      setInterval(sync, POLL_MS);
+    } catch (error) {
+      console.error('[tokengotchi] configuração do servidor:', error.message);
+    }
+  }
 
   // Barato (uma leitura de arquivo local), então roda junto da varredura:
   // quem arrasta o app novo para Aplicativos vê o aviso em segundos.

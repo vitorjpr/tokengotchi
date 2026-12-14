@@ -30,6 +30,10 @@
   "desktopName": "tokengotchi.desktop",
   "scripts": {
     "start": "electron .",
+    "desktop:connected": "electron . --remote-pet",
+    "server": "node server/index.js",
+    "clock": "node integrations/legacy-clock/animation.js",
+    "test:server": "node server/selftest.js",
     "test": "node scripts/selftest.js",
     "doctor": "node scripts/doctor.js",
     "icon": "node scripts/make-icon.js",
@@ -144,5 +148,8 @@
       "buildUniversalInstaller": false,
       "artifactName": "Tokengotchi-Setup-${version}-${arch}.${ext}"
     }
+  },
+  "dependencies": {
+    "jpeg-js": "^0.4.4"
   }
 }

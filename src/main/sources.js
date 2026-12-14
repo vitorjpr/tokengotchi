@@ -158,7 +158,7 @@ function listFiles(source, options = {}) {
     if (!st.isDirectory() || st.isSymbolicLink() || isTraversalLink(expanded)) continue;
     walk(expanded, source.extensions || ['.jsonl'], source.maxDepth ?? 4, files);
   }
-  return files;
+  return source.filterFile ? files.filter(source.filterFile) : files;
 }
 
 /** Lê apenas os bytes novos de um arquivo append-only. */
